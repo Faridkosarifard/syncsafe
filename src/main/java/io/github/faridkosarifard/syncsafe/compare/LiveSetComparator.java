@@ -14,18 +14,52 @@ import java.util.Set;
 
 /** Compares two live row sets and builds a {@link VerificationReport}. */
 public final class LiveSetComparator {
+  /** Default maximum number of diverging keys kept as samples in the report. */
   public static final int DEFAULT_SAMPLE_LIMIT = 25;
 
   private LiveSetComparator() {}
 
+  /**
+   * Compares two live sets with {@link #DEFAULT_SAMPLE_LIMIT} samples, stamped with the current
+   * time.
+   *
+   * @param source live set of the source table
+   * @param target live set of the target table
+   * @return the verification report
+   */
   public static VerificationReport compare(LiveRowSet source, LiveRowSet target) {
     return compare(source, target, DEFAULT_SAMPLE_LIMIT, Instant.now());
   }
 
+  /**
+   * Compares two live sets with a custom sample limit, stamped with the current time.
+   *
+   * @param source live set of the source table
+   * @param target live set of the target table
+   * @param sampleLimit maximum number of diverging keys kept as samples in the report
+   * @return the verification report
+   */
   public static VerificationReport compare(LiveRowSet source, LiveRowSet target, int sampleLimit) {
     return compare(source, target, sampleLimit, Instant.now());
   }
 
+  /**
+   * Compares the multiplicity of every key across the two live sets. A key that is live only on the
+   * target is {@link io.github.faridkosarifard.syncsafe.model.DivergenceKind#RESURRECTED}, a key
+   * that is live only on the source is {@link
+   * io.github.faridkosarifard.syncsafe.model.DivergenceKind#MISSING}, and a key that is live on
+   * both sides with different multiplicities is {@link
+   * io.github.faridkosarifard.syncsafe.model.DivergenceKind#COUNT_MISMATCH}. The verdict is {@link
+   * Verdict#ALIGNED} when no key differs and {@link Verdict#DIVERGED} otherwise. If either side is
+   * incomplete, the verdict is {@link Verdict#INCOMPLETE} and the counts stay zero.
+   *
+   * @param source live set of the source table
+   * @param target live set of the target table
+   * @param sampleLimit maximum number of diverging keys kept as samples in the report
+   * @param generatedAt timestamp recorded in the report
+   * @return the verification report with the verdict, the per-kind counts and up to {@code
+   *     sampleLimit} sampled divergences
+   */
   public static VerificationReport compare(
       LiveRowSet source, LiveRowSet target, int sampleLimit, Instant generatedAt) {
     if (source.incomplete() || target.incomplete()) {

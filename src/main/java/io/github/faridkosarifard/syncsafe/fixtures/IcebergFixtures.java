@@ -26,6 +26,10 @@ import org.apache.iceberg.types.Types;
 
 /** Builds local Iceberg tables used as conversion targets in tests and the demo. */
 public final class IcebergFixtures {
+  /**
+   * Schema of the fixture customer table: required {@code id} (long), {@code name} and {@code
+   * city}.
+   */
   public static final Schema SCHEMA =
       new Schema(
           Types.NestedField.required(1, "id", Types.LongType.get()),
@@ -34,6 +38,13 @@ public final class IcebergFixtures {
 
   private IcebergFixtures() {}
 
+  /**
+   * Creates an empty Iceberg v2 table with {@link #SCHEMA}, unpartitioned, unsorted and with
+   * merge-on-read deletes.
+   *
+   * @param location directory of the table to create
+   * @return the new table
+   */
   public static Table createEmpty(Path location) {
     HadoopTables tables = new HadoopTables(HadoopSupport.configuration());
     return tables.create(
@@ -47,6 +58,11 @@ public final class IcebergFixtures {
   /**
    * Writes every customer into a single data file and does not add delete files. This is what a
    * metadata converter produces when it copies data-file pointers and drops deletion vectors.
+   *
+   * @param location directory of the table to create
+   * @param rows rows written to the single data file
+   * @return the table after the append commit
+   * @throws IOException if the data file cannot be written
    */
   public static Table createDataOnly(Path location, List<CustomerRow> rows) throws IOException {
     Table table = createEmpty(location);
@@ -55,7 +71,15 @@ public final class IcebergFixtures {
     return table;
   }
 
-  /** Same data file as {@link #createDataOnly}, plus Iceberg v2 position deletes for the ids. */
+  /**
+   * Same data file as {@link #createDataOnly}, plus Iceberg v2 position deletes for the ids.
+   *
+   * @param location directory of the table to create
+   * @param rows rows written to the single data file
+   * @param deletedIds customer ids whose row positions are written as position deletes
+   * @return the table after the data and delete commits
+   * @throws IOException if a data or delete file cannot be written
+   */
   public static Table createWithPositionDeletes(
       Path location, List<CustomerRow> rows, Set<Long> deletedIds) throws IOException {
     Table table = createEmpty(location);
@@ -66,7 +90,15 @@ public final class IcebergFixtures {
     return table;
   }
 
-  /** Same data file as {@link #createDataOnly}, plus equality deletes on the {@code id} field. */
+  /**
+   * Same data file as {@link #createDataOnly}, plus equality deletes on the {@code id} field.
+   *
+   * @param location directory of the table to create
+   * @param rows rows written to the single data file
+   * @param deletedIds customer ids written as equality deletes
+   * @return the table after the data and delete commits
+   * @throws IOException if a data or delete file cannot be written
+   */
   public static Table createWithEqualityDeletes(
       Path location, List<CustomerRow> rows, Set<Long> deletedIds) throws IOException {
     Table table = createEmpty(location);
@@ -77,6 +109,16 @@ public final class IcebergFixtures {
     return table;
   }
 
+  /**
+   * Writes the rows to a Parquet data file under the table location, overwriting an existing file.
+   * The file is not committed to the table.
+   *
+   * @param table table whose file IO and location are used
+   * @param relative path of the data file relative to the table location
+   * @param rows rows to write
+   * @return metadata of the written data file
+   * @throws IOException if the data file cannot be written
+   */
   public static DataFile writeDataFile(Table table, String relative, List<CustomerRow> rows)
       throws IOException {
     OutputFile output = table.io().newOutputFile(table.location() + "/" + relative);
@@ -137,6 +179,12 @@ public final class IcebergFixtures {
     return writer.toDeleteFile();
   }
 
+  /**
+   * Converts a fixture customer to an Iceberg record with {@link #SCHEMA}.
+   *
+   * @param row customer to convert
+   * @return a record with the {@code id}, {@code name} and {@code city} fields set
+   */
   public static Record record(CustomerRow row) {
     GenericRecord record = GenericRecord.create(SCHEMA);
     record.setField("id", row.id());

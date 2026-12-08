@@ -12,6 +12,12 @@ public enum DivergenceKind {
   /** The key is live on both sides but the multiplicity differs. */
   COUNT_MISMATCH;
 
+  /**
+   * Lowercase name of this kind ({@code resurrected}, {@code missing} or {@code count_mismatch}),
+   * as written to reports.
+   *
+   * @return the lowercase kind name
+   */
   public String label() {
     return name().toLowerCase();
   }

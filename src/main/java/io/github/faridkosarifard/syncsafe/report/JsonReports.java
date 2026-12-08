@@ -28,6 +28,13 @@ public final class JsonReports {
 
   private JsonReports() {}
 
+  /**
+   * Writes the report as indented JSON to a file, creating parent directories as needed.
+   *
+   * @param report report to serialize
+   * @param path file to write
+   * @throws IOException if the file or its parent directories cannot be written
+   */
   public static void write(VerificationReport report, Path path) throws IOException {
     Path parent = path.getParent();
     if (parent != null) {
@@ -38,10 +45,23 @@ public final class JsonReports {
     }
   }
 
+  /**
+   * Writes the report as indented JSON to a writer. The writer is flushed but not closed.
+   *
+   * @param report report to serialize
+   * @param writer destination for the JSON
+   * @throws IOException if writing fails
+   */
   public static void write(VerificationReport report, Writer writer) throws IOException {
     MAPPER.writeValue(writer, toJson(report));
   }
 
+  /**
+   * Serializes the report to an indented JSON string.
+   *
+   * @param report report to serialize
+   * @return the JSON representation of the report
+   */
   public static String toString(VerificationReport report) {
     try {
       return MAPPER.writeValueAsString(toJson(report));
@@ -50,12 +70,26 @@ public final class JsonReports {
     }
   }
 
+  /**
+   * Reads a report from a JSON file.
+   *
+   * @param path JSON report file
+   * @return the parsed report
+   * @throws IOException if the file cannot be read, is not valid JSON or lacks a required field
+   */
   public static VerificationReport read(Path path) throws IOException {
     try (Reader reader = Files.newBufferedReader(path)) {
       return read(reader);
     }
   }
 
+  /**
+   * Reads a report from a JSON reader.
+   *
+   * @param reader source of the JSON report
+   * @return the parsed report
+   * @throws IOException if the input cannot be read, is not a JSON object or lacks a required field
+   */
   public static VerificationReport read(Reader reader) throws IOException {
     JsonNode root = MAPPER.readTree(reader);
     if (root == null || !root.isObject()) {
@@ -64,6 +98,13 @@ public final class JsonReports {
     return fromJson((ObjectNode) root);
   }
 
+  /**
+   * Builds the JSON tree of a report, with snake_case field names such as {@code schema_version},
+   * {@code key_columns} and {@code divergences}.
+   *
+   * @param report report to convert
+   * @return the root JSON object of the report
+   */
   public static ObjectNode toJson(VerificationReport report) {
     ObjectNode root = MAPPER.createObjectNode();
     root.put("schema_version", report.schemaVersion());

@@ -22,7 +22,14 @@ public final class DeltaFixtures {
 
   private DeltaFixtures() {}
 
-  /** All rows live: a single add action and no deletion vector. */
+  /**
+   * All rows live: a single add action and no deletion vector.
+   *
+   * @param location directory of the Delta table to create
+   * @param rows rows written to the single Parquet data file
+   * @return {@code location}
+   * @throws IOException if the data file or the Delta log cannot be written
+   */
   public static Path createDataOnly(Path location, List<CustomerRow> rows) throws IOException {
     Files.createDirectories(location);
     long size = writeParquet(location.resolve(DATA_FILE), rows);
@@ -35,6 +42,12 @@ public final class DeltaFixtures {
   /**
    * Version 0 is an append of every row; version 1 adds a deletion vector for {@code deletedIds}
    * without rewriting the Parquet file.
+   *
+   * @param location directory of the Delta table to create
+   * @param rows rows written to the single Parquet data file
+   * @param deletedIds customer ids whose row positions are marked deleted by the deletion vector
+   * @return {@code location}; only version 0 is written when no row matches {@code deletedIds}
+   * @throws IOException if the data file, the deletion vector or the Delta log cannot be written
    */
   public static Path createWithDeletionVectors(
       Path location, List<CustomerRow> rows, Set<Long> deletedIds) throws IOException {

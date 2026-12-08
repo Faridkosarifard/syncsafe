@@ -24,11 +24,23 @@ import picocli.CommandLine.IExitCodeExceptionMapper;
       CommandLine.HelpCommand.class
     })
 public final class SyncsafeCli {
+  /**
+   * Process entry point: runs the CLI and terminates the JVM with the exit code of {@link
+   * #run(String[])}.
+   *
+   * @param args command-line arguments, starting with the subcommand
+   */
   public static void main(String[] args) {
     System.exit(run(args));
   }
 
-  /** In-process entry used by tests; does not call {@link System#exit}. */
+  /**
+   * In-process entry used by tests; does not call {@link System#exit}. Usage errors map to {@link
+   * ExitCodes#USAGE} and unexpected execution failures to {@link ExitCodes#INCOMPLETE}.
+   *
+   * @param args command-line arguments, starting with the subcommand
+   * @return the process exit code the command produced
+   */
   public static int run(String[] args) {
     CommandLine commandLine = new CommandLine(new SyncsafeCli());
     commandLine.getCommandSpec().exitCodeOnUsageHelp(0);

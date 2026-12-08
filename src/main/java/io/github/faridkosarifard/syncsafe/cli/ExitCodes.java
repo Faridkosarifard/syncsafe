@@ -13,13 +13,26 @@ import io.github.faridkosarifard.syncsafe.model.Verdict;
  * </ul>
  */
 public final class ExitCodes {
+  /** Both live sets were read completely and contain the same keys with the same multiplicities. */
   public static final int ALIGNED = 0;
+
+  /** The command line was invalid, for example an unknown option or an unsupported table format. */
   public static final int USAGE = 2;
+
+  /** Both live sets were read completely, but at least one key differs between them. */
   public static final int DIVERGED = 3;
+
+  /** At least one side could not be read completely, so no comparison was made. */
   public static final int INCOMPLETE = 4;
 
   private ExitCodes() {}
 
+  /**
+   * Maps a verdict to the exit code the CLI returns for it.
+   *
+   * @param verdict outcome of a verification
+   * @return {@link #ALIGNED}, {@link #DIVERGED} or {@link #INCOMPLETE}
+   */
   public static int of(Verdict verdict) {
     return switch (verdict) {
       case ALIGNED -> ALIGNED;
