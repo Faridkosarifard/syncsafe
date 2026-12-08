@@ -6,7 +6,7 @@
 
   <groupId>io.github.faridkosarifard</groupId>
   <artifactId>syncsafe</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
   <packaging>jar</packaging>
 
   <name>Syncsafe</name>
@@ -309,6 +309,7 @@
         <version>3.6.0</version>
         <executions>
           <execution>
+            <id>shaded-cli-jar</id>
             <phase>package</phase>
             <goals><goal>shade</goal></goals>
             <configuration>
@@ -400,6 +401,17 @@
               <!-- Upload to the Central Portal and leave it there for manual validation and publishing. -->
               <autoPublish>false</autoPublish>
             </configuration>
+          </plugin>
+          <!-- The shaded -all CLI jar is a GitHub release asset only; keep it out of Maven Central. -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-shade-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>shaded-cli-jar</id>
+                <phase>none</phase>
+              </execution>
+            </executions>
           </plugin>
         </plugins>
       </build>

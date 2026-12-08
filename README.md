@@ -54,7 +54,7 @@ flowchart LR
 ```bash
 # JDK 17 or newer. The Maven Wrapper downloads Maven itself.
 ./mvnw -DskipTests package
-alias syncsafe='java -jar target/syncsafe-0.1.0-all.jar'
+alias syncsafe='java -jar target/syncsafe-0.1.1-all.jar'
 
 # Build an aligned pair and a pair that drops deletion vectors, then verify both.
 syncsafe demo --dir /tmp/syncsafe-demo
@@ -93,7 +93,7 @@ System.out.println(report.verdict() + " " + report.summaryCounts());
 {
   "schema_version": "1.0",
   "tool": "syncsafe",
-  "tool_version": "0.1.0",
+  "tool_version": "0.1.1",
   "verdict": "diverged",
   "key_columns": ["id"],
   "source": {
