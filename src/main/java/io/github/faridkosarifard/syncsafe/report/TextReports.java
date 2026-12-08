@@ -13,6 +13,13 @@ import java.util.Locale;
 public final class TextReports {
   private TextReports() {}
 
+  /**
+   * Writes the plain-text rendering of the report to a file, creating parent directories as needed.
+   *
+   * @param report report to render
+   * @param path file to write
+   * @throws IOException if the file or its parent directories cannot be written
+   */
   public static void write(VerificationReport report, Path path) throws IOException {
     Path parent = path.getParent();
     if (parent != null) {
@@ -21,11 +28,27 @@ public final class TextReports {
     Files.writeString(path, toString(report));
   }
 
+  /**
+   * Writes the plain-text rendering of the report to a writer. The writer is flushed but not
+   * closed.
+   *
+   * @param report report to render
+   * @param writer destination for the text
+   * @throws IOException if writing fails
+   */
   public static void write(VerificationReport report, Writer writer) throws IOException {
     writer.write(toString(report));
     writer.flush();
   }
 
+  /**
+   * Renders the report as plain text: a header with the verdict, generation time and key columns,
+   * one block per side with its format, location, snapshot or version and row counts, the
+   * divergence totals by kind, the sampled divergences and, if present, the hint.
+   *
+   * @param report report to render
+   * @return the plain-text report
+   */
   public static String toString(VerificationReport report) {
     StringBuilder sb = new StringBuilder();
     sb.append("Syncsafe ").append(report.toolVersion()).append("  verdict: ");

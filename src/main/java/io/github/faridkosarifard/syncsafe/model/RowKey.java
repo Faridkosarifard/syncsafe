@@ -25,6 +25,13 @@ public final class RowKey {
     this.values = Collections.unmodifiableList(new ArrayList<>(values));
   }
 
+  /**
+   * Builds a key from key-column values in column order, converting each value with {@link
+   * #canonicalize(Object)}.
+   *
+   * @param values key-column values in column order; may contain {@code null}
+   * @return a key holding the canonical values
+   */
   public static RowKey of(List<Object> values) {
     List<Object> canonical = new ArrayList<>(values.size());
     for (Object value : values) {
@@ -38,6 +45,9 @@ public final class RowKey {
    * different format readers compares equal: integral numbers to {@code long}, dates to epoch days,
    * timestamps to floored epoch microseconds, keeping any sub-microsecond part (timestamps without
    * a zone are read as UTC), binary to lowercase hex and UUIDs to their string form.
+   *
+   * @param value key value as returned by a format reader, or {@code null}
+   * @return the canonical representation, or {@code null} if {@code value} is {@code null}
    */
   public static Object canonicalize(Object value) {
     if (value == null) {
@@ -112,11 +122,21 @@ public final class RowKey {
     return value;
   }
 
+  /**
+   * Unmodifiable list of the canonical key-column values, in column order.
+   *
+   * @return an unmodifiable list of the canonical key-column values, in column order
+   */
   public List<Object> values() {
     return values;
   }
 
-  /** Human-readable, stable rendering used in reports. */
+  /**
+   * Human-readable, stable rendering used in reports: the values in brackets, separated by commas,
+   * with strings quoted and backslashes and quotes escaped, and {@code null} for null values.
+   *
+   * @return the rendered key, for example {@code [2]} or {@code ["Ada", 7]}
+   */
   public String render() {
     StringJoiner joiner = new StringJoiner(", ", "[", "]");
     for (Object value : values) {

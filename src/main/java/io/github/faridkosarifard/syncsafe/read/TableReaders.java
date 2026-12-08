@@ -15,6 +15,12 @@ public final class TableReaders {
 
   private TableReaders() {}
 
+  /**
+   * Selects the live-set reader for a table format.
+   *
+   * @param format format of the table to read
+   * @return a new reader for that format
+   */
   public static LiveSetReader forFormat(
       io.github.faridkosarifard.syncsafe.model.TableFormat format) {
     return switch (format) {
@@ -26,6 +32,11 @@ public final class TableReaders {
   /**
    * Reads a side and never throws: failures become an incomplete {@link LiveRowSet} so the
    * comparison can still be reported with a non-zero exit code.
+   *
+   * @param table table to read, with an optional snapshot id or version
+   * @param keyColumns columns that form the row key
+   * @return the live row set, or an incomplete live row set whose summary carries the error message
+   *     if reading failed
    */
   public static LiveRowSet readQuietly(TableRef table, List<String> keyColumns) {
     try {
