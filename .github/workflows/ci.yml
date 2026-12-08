@@ -53,4 +53,11 @@ jobs:
       - name: Package
         run: ./mvnw -B -DskipTests package
       - name: Demo smoke test
-        run: java -jar target/syncsafe-0.1.0-all.jar demo --dir "$RUNNER_TEMP/syncsafe-demo"
+        run: |
+          shopt -s nullglob
+          jars=(target/syncsafe-*-all.jar)
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "expected exactly one target/syncsafe-*-all.jar, found ${#jars[@]}"
+            exit 1
+          fi
+          java -jar "${jars[0]}" demo --dir "$RUNNER_TEMP/syncsafe-demo"

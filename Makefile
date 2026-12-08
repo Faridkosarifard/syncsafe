@@ -20,11 +20,15 @@ format:  ## Apply Spotless formatting
 check:  ## Format check, Checkstyle, tests and coverage gates
 	$(MVNW) -q spotless:check checkstyle:check verify
 
-package:  ## Build the shaded CLI jar (target/syncsafe-0.1.1-all.jar)
+package:  ## Build the shaded CLI jar (target/syncsafe-<version>-all.jar)
 	$(MVNW) -q -DskipTests package
 
 demo: package  ## Create fixture tables and run an aligned and a diverged verify
-	java -jar target/syncsafe-0.1.1-all.jar demo --dir demo/out
+	@set -- target/syncsafe-*-all.jar; \
+	if [ "$$#" -ne 1 ] || [ ! -f "$$1" ]; then \
+	  echo "expected exactly one target/syncsafe-*-all.jar, found: $$*"; exit 1; \
+	fi; \
+	java -jar "$$1" demo --dir demo/out
 
 clean:  ## Remove build output and demo artefacts
 	$(MVNW) -q clean
