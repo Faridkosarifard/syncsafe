@@ -5,6 +5,7 @@
 **Compare the live row set of two lakehouse tables after a metadata conversion, and fail CI when deleted rows come back.**
 
 [![CI](https://github.com/Faridkosarifard/syncsafe/actions/workflows/ci.yml/badge.svg)](https://github.com/Faridkosarifard/syncsafe/actions/workflows/ci.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.faridkosarifard/syncsafe.svg)](https://central.sonatype.com/artifact/io.github.faridkosarifard/syncsafe)
 ![Java](https://img.shields.io/badge/java-17%2B-blue)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
